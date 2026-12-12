@@ -1,0 +1,34 @@
+                                                                                       QUERY PLAN                                                                                       
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=5483.26..5483.31 rows=20 width=66) (actual time=2.742..2.747 rows=20 loops=1)
+   Buffers: shared hit=1977
+   ->  Sort  (cost=5483.26..5484.26 rows=402 width=66) (actual time=2.740..2.743 rows=20 loops=1)
+         Sort Key: (sum((sum(((oi.quantity)::numeric * oi.unit_price))))) DESC NULLS LAST, c.id
+         Sort Method: top-N heapsort  Memory: 28kB
+         Buffers: shared hit=1977
+         ->  Nested Loop  (cost=13.95..5472.56 rows=402 width=66) (actual time=0.110..2.607 rows=378 loops=1)
+               Buffers: shared hit=1971
+               ->  Index Only Scan using idx_customers_city_created on customers c  (cost=0.42..24.46 rows=402 width=26) (actual time=0.039..0.082 rows=378 loops=1)
+                     Index Cond: ((city = 'Mumbai'::text) AND (created_at >= '2025-12-02 00:00:00'::timestamp without time zone))
+                     Heap Fetches: 0
+                     Buffers: shared hit=6
+               ->  Aggregate  (cost=13.53..13.54 rows=1 width=40) (actual time=0.006..0.006 rows=1 loops=378)
+                     Buffers: shared hit=1965
+                     ->  Nested Loop  (cost=4.93..13.52 rows=2 width=32) (actual time=0.004..0.006 rows=1 loops=378)
+                           Buffers: shared hit=1965
+                           ->  Index Only Scan using idx_orders_delivered_cust_created on orders o  (cost=0.42..4.46 rows=2 width=4) (actual time=0.002..0.002 rows=1 loops=378)
+                                 Index Cond: ((customer_id = c.id) AND (created_at >= '2025-10-03 00:00:00'::timestamp without time zone))
+                                 Heap Fetches: 0
+                                 Buffers: shared hit=1135
+                           ->  Aggregate  (cost=4.51..4.52 rows=1 width=32) (actual time=0.004..0.004 rows=1 loops=276)
+                                 Buffers: shared hit=830
+                                 ->  Index Only Scan using idx_order_items_order_cover on order_items oi  (cost=0.43..4.48 rows=3 width=10) (actual time=0.003..0.003 rows=3 loops=276)
+                                       Index Cond: (order_id = o.id)
+                                       Heap Fetches: 0
+                                       Buffers: shared hit=830
+ Planning:
+   Buffers: shared hit=244
+ Planning Time: 0.650 ms
+ Execution Time: 2.830 ms
+(30 rows)
+
