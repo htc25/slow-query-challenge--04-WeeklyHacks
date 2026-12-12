@@ -1,0 +1,36 @@
+Limit  (cost=5622.20..5622.25 rows=20 width=66) (actual time=1.512..1.515 rows=20 loops=1)
+  Output: c.id, c.name, c.city, (count(DISTINCT o.id)), (sum(((oi.quantity)::numeric * oi.unit_price)))
+  Buffers: shared hit=1598
+  ->  Sort  (cost=5622.20..5623.24 rows=416 width=66) (actual time=1.511..1.513 rows=20 loops=1)
+        Output: c.id, c.name, c.city, (count(DISTINCT o.id)), (sum(((oi.quantity)::numeric * oi.unit_price)))
+        Sort Key: (sum(((oi.quantity)::numeric * oi.unit_price))) DESC NULLS LAST, c.id
+        Sort Method: top-N heapsort  Memory: 28kB
+        Buffers: shared hit=1598
+        ->  Nested Loop  (cost=13.68..5611.13 rows=416 width=66) (actual time=0.143..1.427 rows=378 loops=1)
+              Output: c.id, c.name, c.city, (count(DISTINCT o.id)), (sum(((oi.quantity)::numeric * oi.unit_price)))
+              Buffers: shared hit=1592
+              ->  Index Only Scan using idx_customers_mumbai_recent on public.customers c  (cost=0.27..26.33 rows=416 width=26) (actual time=0.016..0.040 rows=378 loops=1)
+                    Output: c.id, c.name, c.city
+                    Heap Fetches: 0
+                    Buffers: shared hit=5
+              ->  Aggregate  (cost=13.41..13.42 rows=1 width=40) (actual time=0.003..0.003 rows=1 loops=378)
+                    Output: count(DISTINCT o.id), sum(((oi.quantity)::numeric * oi.unit_price))
+                    Buffers: shared hit=1587
+                    ->  Nested Loop Left Join  (cost=0.72..13.35 rows=5 width=14) (actual time=0.002..0.003 rows=2 loops=378)
+                          Output: o.id, oi.quantity, oi.unit_price
+                          Buffers: shared hit=1587
+                          ->  Index Only Scan using idx_orders_delivered_recent on public.orders o  (cost=0.29..4.33 rows=2 width=4) (actual time=0.001..0.001 rows=1 loops=378)
+                                Output: o.customer_id, o.id
+                                Index Cond: (o.customer_id = c.id)
+                                Heap Fetches: 0
+                                Buffers: shared hit=757
+                          ->  Index Only Scan using idx_order_items_order_cover on public.order_items oi  (cost=0.43..4.48 rows=3 width=14) (actual time=0.002..0.002 rows=3 loops=276)
+                                Output: oi.order_id, oi.quantity, oi.unit_price
+                                Index Cond: (oi.order_id = o.id)
+                                Heap Fetches: 0
+                                Buffers: shared hit=830
+Settings: work_mem = '16MB'
+Planning:
+  Buffers: shared hit=242
+Planning Time: 0.552 ms
+Execution Time: 1.561 ms

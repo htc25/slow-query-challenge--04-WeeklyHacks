@@ -1,0 +1,55 @@
+Limit  (cost=30294989.04..32329724.23 rows=20 width=66) (actual time=41789.603..42234.907 rows=20 loops=1)
+  Output: c.id, c.name, c.city, ((SubPlan 1)), ((SubPlan 2))
+  Buffers: shared hit=2857137 read=2432034 written=20
+  ->  Result  (cost=30294989.04..71600113.50 rows=406 width=66) (actual time=41621.896..42067.171 rows=20 loops=1)
+        Output: c.id, c.name, c.city, (SubPlan 1), ((SubPlan 2))
+        Buffers: shared hit=2857137 read=2432034 written=20
+        ->  Sort  (cost=30294989.04..30294990.05 rows=406 width=58) (actual time=41598.972..41599.018 rows=20 loops=1)
+              Output: c.id, c.name, c.city, ((SubPlan 2))
+              Sort Key: ((SubPlan 2)) DESC NULLS LAST, c.id
+              Sort Method: top-N heapsort  Memory: 27kB
+              Buffers: shared hit=2714637 read=2432034 written=20
+              ->  Seq Scan on public.customers c  (cost=0.00..30294978.23 rows=406 width=58) (actual time=246.537..41597.483 rows=378 loops=1)
+                    Output: c.id, c.name, c.city, (SubPlan 2)
+                    Filter: ((c.created_at >= '2025-12-02 00:00:00'::timestamp without time zone) AND (c.city = 'Mumbai'::text))
+                    Rows Removed by Filter: 99622
+                    Buffers: shared hit=2714631 read=2432034 written=20
+                    SubPlan 2
+                      ->  Aggregate  (cost=74611.71..74611.72 rows=1 width=32) (actual time=110.016..110.016 rows=1 loops=378)
+                            Output: sum(((oi.quantity)::numeric * oi.unit_price))
+                            Buffers: shared hit=2713512 read=2432034 written=20
+                            ->  Hash Join  (cost=27125.08..74611.60 rows=15 width=10) (actual time=38.563..109.981 rows=2 loops=378)
+                                  Output: oi.quantity, oi.unit_price
+                                  Inner Unique: true
+                                  Hash Cond: (oi.order_id = o_1.id)
+                                  Buffers: shared hit=2713512 read=2432034 written=20
+                                  ->  Seq Scan on public.order_items oi  (cost=0.00..40924.00 rows=2500000 width=14) (actual time=0.027..115.686 rows=2500000 loops=154)
+                                        Output: oi.id, oi.order_id, oi.product_id, oi.quantity, oi.unit_price
+                                        Buffers: shared hit=20262 read=2432034 written=20
+                                  ->  Hash  (cost=27125.00..27125.00 rows=6 width=4) (actual time=23.964..23.964 rows=1 loops=378)
+                                        Output: o_1.id
+                                        Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                        Buffers: shared hit=2693250
+                                        ->  Seq Scan on public.orders o_1  (cost=0.00..27125.00 rows=6 width=4) (actual time=18.178..23.956 rows=1 loops=378)
+                                              Output: o_1.id
+                                              Filter: ((o_1.customer_id = c.id) AND (o_1.status = 'delivered'::text) AND (date(o_1.created_at) >= '2025-10-03'::date))
+                                              Rows Removed by Filter: 999999
+                                              Buffers: shared hit=2693250
+        SubPlan 1
+          ->  Aggregate  (cost=27125.01..27125.02 rows=1 width=8) (actual time=23.391..23.391 rows=1 loops=20)
+                Output: count(*)
+                Buffers: shared hit=142500
+                ->  Seq Scan on public.orders o  (cost=0.00..27125.00 rows=6 width=0) (actual time=3.293..23.366 rows=5 loops=20)
+                      Output: o.id, o.customer_id, o.status, o.created_at
+                      Filter: ((o.customer_id = c.id) AND (o.status = 'delivered'::text) AND (date(o.created_at) >= '2025-10-03'::date))
+                      Rows Removed by Filter: 999995
+                      Buffers: shared hit=142500
+Settings: work_mem = '16MB'
+Planning:
+  Buffers: shared hit=177
+Planning Time: 0.434 ms
+JIT:
+  Functions: 29
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+  Timing: Generation 1.049 ms, Inlining 54.611 ms, Optimization 64.000 ms, Emission 49.283 ms, Total 168.944 ms
+Execution Time: 42265.123 ms
