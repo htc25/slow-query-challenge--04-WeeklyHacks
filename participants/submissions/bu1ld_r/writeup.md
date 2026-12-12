@@ -20,14 +20,14 @@ Plan of the original query (`EXPLAIN (ANALYZE, BUFFERS)`, full text in section 6
 
 - **The revenue subquery runs 378 times.** `ORDER BY revenue` means PostgreSQL has to compute revenue for every matching customer (378 of them: Mumbai, created on or after 2025-12-02) before it can sort and keep 20. So `SubPlan 2` shows `loops=378`.
 - **Each of those runs reads the whole `orders` table.** `orders.customer_id` has no index, so every run is a sequential scan of 1,000,000 rows (`Rows Removed by Filter: 999999`), about 46 ms each.
-- **Each of those runs also reads the whole `order_items` table.** `order_items.order_id` has no index either. For the 154 customers that do have matching orders, the subquery hash-joins against a full scan of 2,500,000 rows, about 224 ms each.
+- **154 of those runs also read the whole `order_items` table.** `order_items.order_id` has no index either. For the 154 customers that do have matching orders, the subquery hash-joins against a full scan of 2,500,000 rows, about 224 ms each. For the other 224 the hash table is empty, so PostgreSQL skips that scan (`loops=154` against `loops=378`).
 - **`order_items` never stays in memory.** At 124 MB it is bigger than a quarter of `shared_buffers` (256 MB), so PostgreSQL reads it through a small ring buffer instead of caching it. Every one of the 154 scans reads it again: `read=2431506` pages, about 18.5 GiB of page reads for one report.
 - **`DATE(o.created_at)` cannot be searched in an index.** Wrapping the column in a function means even an index on `created_at` could not be used as a range. Every row is computed and compared.
 - **`customers` is a sequential scan** of 100,000 rows to find the 378.
 - **The count subquery is not the problem.** `SubPlan 1` runs only 20 times. PostgreSQL already defers it until after the sort and limit (the `Result` node above the `Sort`). Reading each customer's orders twice only happens for 20 customers.
 - **JIT compilation added 184 ms**, because the estimated cost (33 million) is far above the JIT threshold.
 
-In short, a correlated subquery that the sort depends on runs 378 times, and none of its lookups has an index. Each run is a full scan of the two biggest tables.
+In short, a correlated subquery that the sort depends on runs 378 times, and none of its lookups has an index. Every run scans all of `orders`, and 154 of them also scan all of `order_items`.
 
 ## 2. What I changed
 
