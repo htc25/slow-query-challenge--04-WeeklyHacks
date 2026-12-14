@@ -1,0 +1,23 @@
+  id   |      name      |  city  | delivered_orders |  revenue  
+-------+----------------+--------+------------------+-----------
+   126 | Customer 126   | Mumbai |               26 | 331896.39
+   984 | Customer 984   | Mumbai |               13 | 145604.74
+  2136 | Customer 2136  | Mumbai |                8 | 111951.01
+ 23229 | Customer 23229 | Mumbai |                3 |  88202.16
+ 14182 | Customer 14182 | Mumbai |                3 |  82368.17
+  1238 | Customer 1238  | Mumbai |                5 |  80345.57
+  1312 | Customer 1312  | Mumbai |                5 |  77081.83
+ 12241 | Customer 12241 | Mumbai |                2 |  57019.11
+ 17456 | Customer 17456 | Mumbai |                4 |  53770.24
+   896 | Customer 896   | Mumbai |                4 |  52418.14
+ 22056 | Customer 22056 | Mumbai |                3 |  47738.33
+  2809 | Customer 2809  | Mumbai |                3 |  41908.69
+ 51073 | Customer 51073 | Mumbai |                2 |  41299.10
+ 13391 | Customer 13391 | Mumbai |                3 |  39542.25
+ 55668 | Customer 55668 | Mumbai |                1 |  37947.24
+  2534 | Customer 2534  | Mumbai |                2 |  37027.95
+  6674 | Customer 6674  | Mumbai |                3 |  36589.51
+ 22162 | Customer 22162 | Mumbai |                2 |  36078.30
+ 43624 | Customer 43624 | Mumbai |                2 |  35505.34
+ 11414 | Customer 11414 | Mumbai |                2 |  35298.87
+(20 rows)
