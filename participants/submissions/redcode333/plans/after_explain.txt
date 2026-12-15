@@ -1,0 +1,34 @@
+                                                                                         QUERY PLAN                                                                                          
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=181.97..182.02 rows=20 width=65) (actual time=0.603..0.607 rows=20 loops=1)
+   Buffers: shared hit=33
+   ->  Sort  (cost=181.97..183.00 rows=413 width=65) (actual time=0.602..0.605 rows=20 loops=1)
+         Sort Key: (CASE WHEN (s.items > 0) THEN s.revenue ELSE NULL::numeric END) DESC NULLS LAST, c.id
+         Sort Method: top-N heapsort  Memory: 28kB
+         Buffers: shared hit=33
+         ->  Hash Left Join  (cost=144.60..170.98 rows=413 width=65) (actual time=0.395..0.483 rows=378 loops=1)
+               Hash Cond: (c.id = s.customer_id)
+               Buffers: shared hit=27
+               ->  Index Only Scan using customers_city_created_idx on customers c  (cost=0.42..24.68 rows=413 width=25) (actual time=0.032..0.068 rows=378 loops=1)
+                     Index Cond: ((city = 'Mumbai'::text) AND (created_at >= '2025-12-02 00:00:00'::timestamp without time zone))
+                     Heap Fetches: 0
+                     Buffers: shared hit=6
+               ->  Hash  (cost=140.02..140.02 rows=333 width=52) (actual time=0.349..0.350 rows=154 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 18kB
+                     Buffers: shared hit=21
+                     ->  Subquery Scan on s  (cost=132.53..140.02 rows=333 width=52) (actual time=0.278..0.326 rows=154 loops=1)
+                           Buffers: shared hit=21
+                           ->  HashAggregate  (cost=132.53..136.69 rows=333 width=52) (actual time=0.277..0.312 rows=154 loops=1)
+                                 Group Key: delivered_daily.customer_id
+                                 Batches: 1  Memory Usage: 157kB
+                                 Buffers: shared hit=21
+                                 ->  Index Only Scan using delivered_daily_report_idx on delivered_daily  (cost=0.42..129.19 rows=334 width=20) (actual time=0.015..0.172 rows=273 loops=1)
+                                       Index Cond: ((city = 'Mumbai'::text) AND (customer_created_at >= '2025-12-02 00:00:00'::timestamp without time zone) AND (day >= '2025-10-03'::date))
+                                       Heap Fetches: 0
+                                       Buffers: shared hit=21
+ Planning:
+   Buffers: shared hit=291
+ Planning Time: 0.782 ms
+ Execution Time: 0.687 ms
+(30 rows)
+
