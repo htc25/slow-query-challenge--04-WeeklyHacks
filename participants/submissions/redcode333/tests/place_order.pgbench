@@ -1,0 +1,7 @@
+-- A typical checkout: one order with three items.
+\set cust random(1, 100000)
+BEGIN;
+INSERT INTO orders (customer_id, status, created_at) VALUES (:cust, 'delivered', TIMESTAMP '2025-12-30 10:00');
+INSERT INTO order_items (order_id, product_id, quantity, unit_price)
+VALUES (currval('orders_id_seq'), 1, 1, 100.00), (currval('orders_id_seq'), 2, 2, 250.50), (currval('orders_id_seq'), 3, 1, 999.99);
+COMMIT;
